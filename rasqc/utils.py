@@ -15,6 +15,7 @@ from rashdf import RasGeomHdf, RasPlanHdf
 from shapely.geometry import LineString
 
 from rasqc.result import RasqcResult, ResultStatus
+from rasqc.grading import grade_results, STATUS_COLORS
 from rasqc.rasmodel import RasModel
 from rasqc.themes import ColorTheme
 
@@ -178,6 +179,8 @@ def results_to_html(
         "model_title": RasModel(model_path).prj_file.title,
         "checksuite": checksuite,
         "results_dict": results_dict,
+        "grade": grade_results(results),
+        "status_colors": {k.value: v for k, v in STATUS_COLORS.items()},
         "tool_version": tool_version,
         "username": getuser(),
         "day_name": dt.strftime(r"%A"),

@@ -55,6 +55,26 @@
         </table>
     </div>
 
+    {%if grade%}
+    <div style="margin:10px 0; display:block; width:fit-content; border-radius:7px; background:{{background}}; box-shadow:1px 1px 4px {{shadow}}; overflow:hidden;">
+        <div style="background-color:{{background}}; border-bottom:1px solid {{shadow}}; font-size:larger; padding:10px;">
+            <span style="font-weight:600; font-size:25px; color:{{heading2}}; vertical-align:middle;">screening grade</span>
+        </div>
+        <table role="presentation" style="border-spacing:0; padding:5px 10px; color:{{body}};">
+            <tr>
+                <td style="padding-right:15px;"><span id="screening-grade" style="display:inline-block; min-width:70px; text-align:center; font-weight:700; font-size:60px; line-height:80px; border-radius:7px; color:rgb(20, 20, 20); background-color:{{grade.color}};">{{grade.letter}}</span></td>
+                <td>
+                    <div>{{grade.reason}}</div>
+                    <div>results: {{grade.results_error}} error, {{grade.results_warning}} warning, {{grade.results_ok}} ok</div>
+                    {%if grade.error_checks%}<div>checks with errors: {{grade.error_checks|join(", ")}}</div>{%endif%}
+                    {%if grade.warning_checks%}<div>checks with warnings: {{grade.warning_checks|join(", ")}}</div>{%endif%}
+                    <div style="font-size:smaller; margin-top:5px;">Automated checks only. Not a grade of the engineering. Flag levels are screening values unless a check names an SCDOT source.</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    {%endif%}
+
     {%for res_type in ["note", "check"]%}
         {%if res_type in results_dict%}
             <div><span style="font-weight:600; font-size:40px; color:{{heading1}};">{{res_type}}</span></div>
@@ -64,6 +84,7 @@
                     {%for result in results%} 
                         <table style="color:{{body}};">
                             <tr>
+                                {%if res_type == "check"%}<td valign='top' align='left'><span style="display:inline-block; min-width:62px; text-align:center; font-size:smaller; font-weight:700; border-radius:4px; padding:1px 4px; color:rgb(20, 20, 20); background-color:{{status_colors[result.result.value]}};">{{result.result.value|upper}}</span></td>{%endif%}
                                 <th valign='top' align='left' style="white-space: nowrap;">{{result.filename}} | </th>
                                 {%if not result.message and result.result.value == "ok"%}
                                     <td valign='top' align='left'>ok</td>
