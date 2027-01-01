@@ -1,6 +1,7 @@
 """Main entry point for the rasqc command-line tool."""
 
 from rasqc import checkers  # noqa: F401
+from rasqc.grading import grade_results
 from rasqc.registry import CHECKSUITES
 from rasqc.result import RasqcResultEncoder, ResultStatus
 from rasqc.themes import ColorTheme
@@ -75,6 +76,16 @@ def run_console(ras_model: str, checksuite: str) -> None:
     console.print(f"- Errors: [bold red]{error_count}[/bold red]")
     console.print(f"- Warnings: [bold yellow]{warning_count}[/bold yellow]")
     console.print(f"- OK: [bold green]{ok_count}[/bold green]")
+    grade = grade_results(results)
+    console.print(
+        f"Screening grade: [bold {grade.color_name}]{grade.letter}[/bold {grade.color_name}]"
+        f" ({grade.reason})",
+        highlight=False,
+    )
+    console.print(
+        "    Automated checks only. Not a grade of the engineering.",
+        style="gray50",
+    )
     if error_count > 0:
         console.print(f"❌ Finished with [bold red]errors[/bold red].")
         sys.exit(1)
@@ -103,6 +114,7 @@ def run_json(ras_model: str, checksuite: str) -> dict:
         "model": ras_model,
         "checksuite": checksuite,
         "timestamp": datetime.now(timezone.utc).isoformat(),
+        "screening_grade": grade_results(results).to_dict(),
         "checks": results_dicts,
     }
     print(json.dumps(output, cls=RasqcResultEncoder))

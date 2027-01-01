@@ -52,9 +52,9 @@ def test_failing_check_does_not_stop_console_run():
 
 
 def test_review_suite_is_union_of_sources():
-    """The review suite holds every check from ble, stability, and mesh, once each."""
+    """The review suite holds every check from its source suites, once each."""
     expected = set()
-    for source in ("ble", "stability", "mesh"):
+    for source in checkers.REVIEW_SOURCE_SUITES:
         expected |= set(CHECKSUITES[source].checks)
     review = CHECKSUITES["review"]
     assert set(review.checks) == expected
@@ -62,6 +62,14 @@ def test_review_suite_is_union_of_sources():
     for deps in review.dependencies.values():
         assert deps <= set(review.checks)
     assert len(review.get_execution_order()) == len(expected)
+
+
+def test_suite_runs_without_its_dependency_registered():
+    """A dependency outside the suite sets order only and is not run."""
+    for name in ("oned", "scdot"):
+        suite = CHECKSUITES[name]
+        assert set(suite.get_execution_order()) == set(suite.checks)
+        assert len(suite.run_checks(MUNCIE_PRJ)) > 0
 
 
 def test_review_suite_runs_on_muncie():

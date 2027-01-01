@@ -105,7 +105,9 @@ class CheckSuite:
             graph.add_node(check)
             for dep in deps:
                 graph.add_edge(dep, check)
-        return list(nx.topological_sort(graph))
+        # a dependency that is not registered in this suite only sets order;
+        # it is not run, so leave it out of the execution list
+        return [name for name in nx.topological_sort(graph) if name in self.checks]
 
     @staticmethod
     def _print_result(console: Console, check: RasqcChecker, result: RasqcResult):
