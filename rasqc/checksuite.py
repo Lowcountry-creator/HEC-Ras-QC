@@ -34,6 +34,41 @@ def _bold_single_quotes(text: str) -> str:
     return formatted_text
 
 
+def run_check_guarded(
+    check: RasqcChecker, check_name: str, target: Any
+) -> RasqcResult | List[RasqcResult]:
+    """Run one check and convert an unexpected exception into a WARNING result.
+
+    Without this guard, a single checker that raises (for example, on a model
+    that lacks a feature the checker assumes) stops the whole suite and hides
+    the results of every check that would have run after it.
+
+    Parameters
+    ----------
+        check: The RasqcChecker instance to run.
+        check_name: The registered name of the check (its class name).
+        target: The RasModel or STAC item passed to the checker.
+
+    Returns
+    -------
+        RasqcResult | List[RasqcResult]: The checker result, or a WARNING
+        result describing the exception if the checker raised.
+    """
+    try:
+        return check.run(target)
+    except Exception as exc:  # report the failure and keep the suite running
+        return RasqcResult(
+            result=ResultStatus.WARNING,
+            name=getattr(check, "name", check_name),
+            filename="N/A",
+            message=(
+                f"Check could not run and was skipped "
+                f"({check_name}: {type(exc).__name__}: {exc}). "
+                "Review this item manually."
+            ),
+        )
+
+
 class CheckSuite:
     """A suite of quality control checks to run on a HEC-RAS model.
 
@@ -154,7 +189,7 @@ class CheckSuite:
         ras_model = RasModel(ras_model)
         for check_name in ordered_checks:
             check = self.checks[check_name]
-            result = check.run(ras_model)
+            result = run_check_guarded(check, check_name, ras_model)
             if type(result) is RasqcResult:
                 self._print_result(console, check, result)
                 results.append(result)
@@ -180,7 +215,7 @@ class CheckSuite:
         ras_model = RasModel(ras_model)
         for check_name in ordered_checks:
             check = self.checks[check_name]
-            result = check.run(ras_model)
+            result = run_check_guarded(check, check_name, ras_model)
             if type(result) is list:
                 results.extend(result)
             else:
@@ -197,7 +232,7 @@ class StacCheckSuite(CheckSuite):
         ordered_checks = self.get_execution_order()
         for check_name in ordered_checks:
             check = self.checks[check_name]
-            result = check.run(stac_item)
+            result = run_check_guarded(check, check_name, stac_item)
             if isinstance(result, list):
                 results.extend(result)
             else:
@@ -224,7 +259,7 @@ class StacCheckSuite(CheckSuite):
         ordered_checks = self.get_execution_order()
         for check_name in ordered_checks:
             check = self.checks[check_name]
-            result = check.run(stac_item)
+            result = run_check_guarded(check, check_name, stac_item)
             if isinstance(result, list):
                 for r in result:
                     self._print_result(console, check, r)

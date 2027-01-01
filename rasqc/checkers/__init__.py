@@ -25,3 +25,9 @@ from rasqc.checkers.multi_face_n import *
 from rasqc.checkers.peak_routed import *
 from rasqc.checkers.unit_system import *
 from rasqc.checkers.structure_line_enforcement import *
+
+from rasqc.registry import compose_suite
+
+# General 2D model review suite: every model check that does not depend on
+# FFRD naming conventions (union of the "ble", "stability", and "mesh" suites).
+compose_suite("review", ["ble", "stability", "mesh"])

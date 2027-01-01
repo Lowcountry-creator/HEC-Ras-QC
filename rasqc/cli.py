@@ -160,7 +160,9 @@ def run_files(
         tool_version=RASQC_VERSION,
         theme=theme,
     )
-    webbrowser.open(out_shp.with_suffix(".html")) if show_on_complete else None
+    if show_on_complete:
+        # webbrowser.open needs a str URL; a Path raises on Python 3.13+
+        webbrowser.open(out_shp.with_suffix(".html").resolve().as_uri())
 
 
 def main():
@@ -175,9 +177,9 @@ def main():
     parser.add_argument(
         "--checksuite",
         type=str,
-        default="ffrd",
+        default="review",
         choices=CHECKSUITES.keys(),
-        help="Checksuite to run. Default: ffrd",
+        help="Checksuite to run. Default: review",
     )
     parser.add_argument("--json", action="store_true", help="Output results as JSON")
     parser.add_argument(

@@ -54,3 +54,34 @@ def register_check(suite_names: List[str], dependencies: List[str] = []):
         return check_class
 
     return decorator
+
+
+def compose_suite(suite_name: str, source_suites: List[str]) -> CheckSuite:
+    """Build a check suite as the union of other registered suites.
+
+    Call this after the checker modules have been imported, so the source
+    suites are already populated. Checks are keyed by class name, so a check
+    registered in more than one source suite is only run once.
+
+    Parameters
+    ----------
+        suite_name: Name of the new suite to add to CHECKSUITES.
+        source_suites: Names of the registered suites to combine.
+
+    Returns
+    -------
+        CheckSuite: The composed suite.
+
+    Raises
+    ------
+        ValueError: If a source suite name is not found in CHECKSUITES.
+    """
+    suite = CheckSuite()
+    for source_name in source_suites:
+        if source_name not in CHECKSUITES:
+            raise ValueError(f"Suite '{source_name}' not found.")
+        source = CHECKSUITES[source_name]
+        for check_name, check in source.checks.items():
+            suite.add_check(check, list(source.dependencies.get(check_name, [])))
+    CHECKSUITES[suite_name] = suite
+    return suite
