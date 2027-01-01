@@ -1,0 +1,33 @@
+"""Checkers module for rasqc."""
+
+from rasqc.checkers.naming import *
+from rasqc.checkers.projection import *
+from rasqc.checkers.hdfsync import *
+from rasqc.checkers.plan_settings import *
+from rasqc.checkers.stac_naming import *
+from rasqc.checkers.stability import *
+from rasqc.checkers.file_structure import *
+from rasqc.checkers.event_conditions import *
+from rasqc.checkers.volume_accounting import *
+from rasqc.checkers.structures import *
+from rasqc.checkers.associated_layers import *
+from rasqc.checkers.breaklines import *
+from rasqc.checkers.current_plan import *
+from rasqc.checkers.erroneous_cells import *
+from rasqc.checkers.ras_version import *
+from rasqc.checkers.refinement_regions import *
+from rasqc.checkers.short_cell_faces import *
+from rasqc.checkers.iterations import *
+from rasqc.checkers.max_velocity import *
+from rasqc.checkers.ws_error import *
+from rasqc.checkers.erroneous_faces import *
+from rasqc.checkers.multi_face_n import *
+from rasqc.checkers.peak_routed import *
+from rasqc.checkers.unit_system import *
+from rasqc.checkers.structure_line_enforcement import *
+
+from rasqc.registry import compose_suite
+
+# General 2D model review suite: every model check that does not depend on
+# FFRD naming conventions (union of the "ble", "stability", and "mesh" suites).
+compose_suite("review", ["ble", "stability", "mesh"])
